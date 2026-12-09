@@ -1,4 +1,3 @@
-![./logo.png](https://github.com/pooyaphoenix/CortexKG/blob/59def31b187f3a8e6a11587b540b28a7ce36af3f/logo.png)
 <p align="center">
    <img width="800" height="500" alt="CortexKG" src="https://github.com/user-attachments/assets/2a57efda-9239-4052-8e35-a2cbdff16a5d" />
 </p>
