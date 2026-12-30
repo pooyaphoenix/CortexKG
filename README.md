@@ -238,15 +238,6 @@ Examples include:
 - ArvanCloud
 - Local OpenAI-compatible servers
 
-Select **Cheaper Inference** or **FreeAI** in the sidebar and enter the matching API key.
-Each preset saves its model and key separately in `app_config.json` and uses a fixed endpoint.
-Ollama remains the default. Choose a model that supports streaming chat and structured JSON
-output for graph extraction. FreeAI's automatic route can vary in model and capabilities.
-
-Chat can send your conversation history and graph context to the selected service.
-Graph extraction sends a separate request and may incur an additional charge.
-Some [FreeAI providers](https://www.freeai.com/privacy) may train on inputs. Avoid sensitive data.
-
 ---
 
 # 🚀Installation
