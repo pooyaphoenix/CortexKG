@@ -191,7 +191,7 @@ Always visible. Pick your provider, model name, and connection details.
 
 | Setting | Description |
 |---|---|
-| LLM Provider | Ollama, OpenAI, Google Gemini, or a custom OpenAI-compatible endpoint |
+| LLM Provider | Ollama, OpenAI, Google Gemini, Cheaper Inference, FreeAI, or a custom OpenAI-compatible endpoint |
 | Model Name | Per-provider model identifier |
 | Base URL | For Ollama and custom endpoints |
 | API Key | Stored per provider, so you can switch without re-entering keys |
@@ -226,6 +226,8 @@ Currently CortexKG supports:
 - Ollama (Local)
 - OpenAI
 - Google Gemini
+- [Cheaper Inference](https://www.cheaperinference.com/docs) (paid, defaults to `gpt-4.1-mini`)
+- [FreeAI](https://www.freeai.com/docs) (defaults to `auto/chat:free`)
 - Any OpenAI-compatible API
 
 Examples include:
@@ -235,6 +237,15 @@ Examples include:
 - vLLM
 - ArvanCloud
 - Local OpenAI-compatible servers
+
+Select **Cheaper Inference** or **FreeAI** in the sidebar and enter the matching API key.
+Each preset saves its model and key separately in `app_config.json` and uses a fixed endpoint.
+Ollama remains the default. Choose a model that supports streaming chat and structured JSON
+output for graph extraction. FreeAI's automatic route can vary in model and capabilities.
+
+Chat can send your conversation history and graph context to the selected service.
+Graph extraction sends a separate request and may incur an additional charge.
+Some [FreeAI providers](https://www.freeai.com/privacy) may train on inputs. Avoid sensitive data.
 
 ---
 

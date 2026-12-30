@@ -7,6 +7,11 @@ from typing import Dict, Any
 CONFIG_FILE = "app_config.json"
 _lock = threading.Lock()
 
+GATEWAY_URLS = {
+    "Cheaper Inference": "https://api.cheaperinference.com/v1",
+    "FreeAI": "https://www.freeai.com/api/v1",
+}
+
 # Define nested defaults for each provider and Neo4j
 DEFAULT_CONFIG: Dict[str, Any] = {
     "provider": "Ollama (Local)",
@@ -39,6 +44,20 @@ DEFAULT_CONFIG: Dict[str, Any] = {
         "OpenAI": {
             "model_name": "gpt-4o-mini",
             "base_url": "",
+            "api_key": "",
+            "temperature": 0.7,
+            "max_tokens": 2048
+        },
+        "Cheaper Inference": {
+            "model_name": "gpt-4.1-mini",
+            "base_url": GATEWAY_URLS["Cheaper Inference"],
+            "api_key": "",
+            "temperature": 0.7,
+            "max_tokens": 2048
+        },
+        "FreeAI": {
+            "model_name": "auto/chat:free",
+            "base_url": GATEWAY_URLS["FreeAI"],
             "api_key": "",
             "temperature": 0.7,
             "max_tokens": 2048

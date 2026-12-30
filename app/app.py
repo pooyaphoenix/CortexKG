@@ -1,7 +1,7 @@
 import copy
 
 import streamlit as st
-from config_manager import DEFAULT_CONFIG, load_config, save_config
+from config_manager import DEFAULT_CONFIG, GATEWAY_URLS, load_config, save_config
 from llm_service import generate_chat_stream, extract_knowledge
 from graph_service import initialize_graph, update_graph
 from ui_components import render_timeline_panel, render_pyvis_graph, render_3d_graph, render_footer, render_memory_manager
@@ -114,6 +114,11 @@ with st.sidebar.container(border=True):
             args=(current_provider, "base_url", f"ui_{current_provider}_base")
         )
 
+    if current_provider == "Cheaper Inference":
+        st.caption("Chat and graph extraction use paid requests. Chat can include graph context.")
+    elif current_provider == "FreeAI":
+        st.caption("Some upstream providers may train on your messages and graph context. Avoid sensitive data.")
+
     if current_provider != "Ollama (Local)":
         api_key_val = prov_cfg.get("api_key", "")
         st.text_input(
@@ -124,7 +129,7 @@ with st.sidebar.container(border=True):
             on_change=update_provider_setting,
             args=(current_provider, "api_key", f"ui_{current_provider}_apikey")
         )
-        if not api_key_val and current_provider != "Custom Provider":
+        if not (api_key_val or "").strip() and current_provider != "Custom Provider":
             st.warning("Please enter an API Key to continue.")
 
 # ===========================================================
@@ -369,7 +374,8 @@ with tab_chat:
         active_max_tokens = prov_cfg.get("max_tokens", 2048)
         active_system_prompt = app_cfg.get("system_prompt", "")
 
-        if current_provider in ["OpenAI", "Google Gemini"] and not active_api_key:
+        needs_key = current_provider in ["OpenAI", "Google Gemini"] or current_provider in GATEWAY_URLS
+        if needs_key and not (active_api_key or "").strip():
             st.error(f"Cannot send message: {current_provider} API Key is missing.")
             st.stop()
 

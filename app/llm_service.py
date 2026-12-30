@@ -1,4 +1,5 @@
 import networkx as nx
+from config_manager import GATEWAY_URLS
 from models import KnowledgeGraph
 from langchain_core.messages import SystemMessage, HumanMessage, AIMessage
 
@@ -25,7 +26,7 @@ def get_llm(
     """
 
     # 1. OpenAI or OpenAI-Compatible APIs (ArvanCloud, OpenRouter, vLLM, LM Studio, etc.)
-    if provider in ["OpenAI", "Custom Provider"]:
+    if provider in ["OpenAI", "Custom Provider"] or provider in GATEWAY_URLS:
         from langchain_openai import ChatOpenAI
         kwargs = {
             "model": model_name,
@@ -34,7 +35,14 @@ def get_llm(
         }
         if max_tokens:
             kwargs["max_tokens"] = max_tokens
-        if base_url and base_url.strip():
+        if provider in GATEWAY_URLS:
+            if not api_key or not api_key.strip():
+                raise ValueError(f"{provider} requires an API key.")
+            # A saved custom endpoint must never receive the gateway key.
+            kwargs["api_key"] = api_key.strip()
+            kwargs["base_url"] = GATEWAY_URLS[provider]
+            kwargs["use_responses_api"] = False
+        elif base_url and base_url.strip():
             kwargs["base_url"] = base_url.strip()
         return ChatOpenAI(**kwargs)
 
