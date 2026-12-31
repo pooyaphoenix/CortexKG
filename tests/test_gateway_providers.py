@@ -22,6 +22,7 @@ from llm_service import extract_knowledge, generate_chat_stream, get_llm
 GATEWAYS = {
     "Cheaper Inference": ("https://api.cheaperinference.com/v1", "gpt-4.1-mini"),
     "FreeAI": ("https://www.freeai.com/api/v1", "auto/chat:free"),
+    "MartLLM": ("https://api.martllm.com/v1", "deepseek/deepseek-v4-flash"),
 }
 
 

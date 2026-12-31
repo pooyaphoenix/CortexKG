@@ -10,6 +10,7 @@ _lock = threading.Lock()
 GATEWAY_URLS = {
     "Cheaper Inference": "https://api.cheaperinference.com/v1",
     "FreeAI": "https://www.freeai.com/api/v1",
+    "MartLLM": "https://api.martllm.com/v1",
 }
 
 # Define nested defaults for each provider and Neo4j
@@ -58,6 +59,13 @@ DEFAULT_CONFIG: Dict[str, Any] = {
         "FreeAI": {
             "model_name": "auto/chat:free",
             "base_url": GATEWAY_URLS["FreeAI"],
+            "api_key": "",
+            "temperature": 0.7,
+            "max_tokens": 2048
+        },
+        "MartLLM": {
+            "model_name": "deepseek/deepseek-v4-flash",
+            "base_url": GATEWAY_URLS["MartLLM"],
             "api_key": "",
             "temperature": 0.7,
             "max_tokens": 2048
