@@ -1,6 +1,7 @@
 """Exercise the real ChatOpenAI adapter with offline HTTP responses."""
 import json
 import os
+import re
 import sys
 import tempfile
 import unittest
@@ -23,6 +24,7 @@ GATEWAYS = {
     "Cheaper Inference": ("https://api.cheaperinference.com/v1", "gpt-4.1-mini"),
     "FreeAI": ("https://www.freeai.com/api/v1", "auto/chat:free"),
     "MartLLM": ("https://api.martllm.com/v1", "deepseek/deepseek-v4-flash"),
+    "AI API (aiapi.network)": ("https://api.aiapi.network/v1", "deepseek-v4.1-flash"),
 }
 
 
@@ -55,8 +57,32 @@ class GatewayTests(unittest.TestCase):
     def test_no_openai_key_fallback(self):
         for name, (_, model) in GATEWAYS.items():
             for key in (None, "", "  "):
-                with self.subTest(name=name, key=key), self.assertRaisesRegex(ValueError, name):
+                with self.subTest(name=name, key=key), self.assertRaisesRegex(ValueError, re.escape(name)):
                     get_llm(name, model, api_key=key)
+
+    @patch.dict(os.environ, {
+        "OPENAI_CUSTOM_HEADERS": "Authorization: Bearer unrelated\nX-Unrelated: unrelated",
+        "OPENAI_ORG_ID": "org-unrelated",
+        "OPENAI_ORGANIZATION": "org-unrelated",
+        "OPENAI_PROJECT_ID": "proj-unrelated",
+    })
+    def test_openai_account_headers_stay_out(self):
+        for name, (_, model) in GATEWAYS.items():
+            with self.subTest(name=name), patch.object(httpx.HTTPTransport, "handle_request") as send:
+                chunk = {"object": "chat.completion.chunk", "model": model,
+                         "choices": [{"index": 0, "delta": {"role": "assistant", "content": "hi"}}]}
+                send.return_value = httpx.Response(
+                    200, headers={"content-type": "text/event-stream"},
+                    content=f"data: {json.dumps(chunk)}\n\ndata: [DONE]\n\n",
+                )
+                options = dict(provider=name, model_name=model, api_key="fixture")
+                list(generate_chat_stream([{"role": "user", "content": "hello"}], **options))
+                extract_knowledge("Ali", **options)
+                self.assertEqual(send.call_count, 2)
+                for call in send.call_args_list:
+                    headers = call.args[0].headers
+                    self.assertEqual(headers["Authorization"], "Bearer fixture")
+                    self.assertNotIn("unrelated", str(headers.multi_items()))
 
     def test_chat_and_extraction_use_the_same_gateway(self):
         for name, (url, model) in GATEWAYS.items():

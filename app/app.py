@@ -120,6 +120,8 @@ with st.sidebar.container(border=True):
         st.caption("Some upstream providers may train on your messages and graph context. Avoid sensitive data.")
     elif current_provider == "MartLLM":
         st.caption("Chat and graph extraction are paid from a prepaid MartLLM balance and served by third-party model providers. Chat can include graph context.")
+    elif current_provider == "AI API (aiapi.network)":
+        st.caption("Chat and graph extraction use prepaid credit. Chat can include graph context.")
 
     if current_provider != "Ollama (Local)":
         api_key_val = prov_cfg.get("api_key", "")
