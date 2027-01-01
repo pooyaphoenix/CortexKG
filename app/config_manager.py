@@ -11,6 +11,7 @@ GATEWAY_URLS = {
     "Cheaper Inference": "https://api.cheaperinference.com/v1",
     "FreeAI": "https://www.freeai.com/api/v1",
     "MartLLM": "https://api.martllm.com/v1",
+    "AI API (aiapi.network)": "https://api.aiapi.network/v1",
 }
 
 # Define nested defaults for each provider and Neo4j
@@ -66,6 +67,13 @@ DEFAULT_CONFIG: Dict[str, Any] = {
         "MartLLM": {
             "model_name": "deepseek/deepseek-v4-flash",
             "base_url": GATEWAY_URLS["MartLLM"],
+            "api_key": "",
+            "temperature": 0.7,
+            "max_tokens": 2048
+        },
+        "AI API (aiapi.network)": {
+            "model_name": "deepseek-v4.1-flash",
+            "base_url": GATEWAY_URLS["AI API (aiapi.network)"],
             "api_key": "",
             "temperature": 0.7,
             "max_tokens": 2048

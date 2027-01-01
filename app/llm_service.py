@@ -42,9 +42,19 @@ def get_llm(
             kwargs["api_key"] = api_key.strip()
             kwargs["base_url"] = GATEWAY_URLS[provider]
             kwargs["use_responses_api"] = False
+            if provider == "AI API (aiapi.network)" and model_name in ("deepseek-v4.1-flash", "glm-5.3-flash", "gpt-6.1-terra"):
+                # These think by default, and the thinking counts against max_tokens.
+                kwargs["reasoning_effort"] = "none"
         elif base_url and base_url.strip():
             kwargs["base_url"] = base_url.strip()
-        return ChatOpenAI(**kwargs)
+        llm = ChatOpenAI(**kwargs)
+        if provider in GATEWAY_URLS:
+            # OPENAI_CUSTOM_HEADERS, OPENAI_ORG_ID and OPENAI_PROJECT_ID are meant for OpenAI only.
+            for client in (llm.root_client, llm.root_async_client):
+                client._custom_headers = {}
+                client.organization = None
+                client.project = None
+        return llm
 
     # 2. Google Gemini
     elif provider == "Google Gemini":
