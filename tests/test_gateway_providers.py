@@ -84,6 +84,23 @@ class GatewayTests(unittest.TestCase):
                     self.assertEqual(headers["Authorization"], "Bearer fixture")
                     self.assertNotIn("unrelated", str(headers.multi_items()))
 
+    def test_thinking_is_off_only_for_the_known_aiapi_network_models(self):
+        ours = "AI API (aiapi.network)"
+        cases = [(ours, m, "none") for m in ("deepseek-v4.1-flash", "glm-5.3-flash", "gpt-6.1-terra")]
+        cases += [(ours, "another-model", None), ("MartLLM", "deepseek-v4.1-flash", None)]
+        for name, model, expected in cases:
+            with self.subTest(name=name, model=model), patch.object(httpx.HTTPTransport, "handle_request") as send:
+                chunk = {"object": "chat.completion.chunk", "model": model,
+                         "choices": [{"index": 0, "delta": {"role": "assistant", "content": "hi"}}]}
+                send.return_value = httpx.Response(
+                    200, headers={"content-type": "text/event-stream"},
+                    content=f"data: {json.dumps(chunk)}\n\ndata: [DONE]\n\n",
+                )
+                options = dict(provider=name, model_name=model, api_key="fixture", max_tokens=2048)
+                list(generate_chat_stream([{"role": "user", "content": "hello"}], **options))
+                body = json.loads(send.call_args.args[0].content)
+                self.assertEqual(body.get("reasoning_effort"), expected)
+
     def test_chat_and_extraction_use_the_same_gateway(self):
         for name, (url, model) in GATEWAYS.items():
             with self.subTest(name=name), patch.object(httpx.HTTPTransport, "handle_request") as send:

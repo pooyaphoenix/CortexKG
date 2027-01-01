@@ -42,6 +42,9 @@ def get_llm(
             kwargs["api_key"] = api_key.strip()
             kwargs["base_url"] = GATEWAY_URLS[provider]
             kwargs["use_responses_api"] = False
+            if provider == "AI API (aiapi.network)" and model_name in ("deepseek-v4.1-flash", "glm-5.3-flash", "gpt-6.1-terra"):
+                # These think by default, and the thinking counts against max_tokens.
+                kwargs["reasoning_effort"] = "none"
         elif base_url and base_url.strip():
             kwargs["base_url"] = base_url.strip()
         llm = ChatOpenAI(**kwargs)
